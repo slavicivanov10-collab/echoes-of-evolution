@@ -87,14 +87,17 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("heavy_attack"):
 		_attack(true)
 
+	var jumped_this_frame := false
 	if Input.is_action_just_pressed("jump"):
 		if is_on_floor() or coyote_timer > 0.0:
 			velocity.y = JUMP_VELOCITY
 			coyote_timer = 0.0
+			jumped_this_frame = true
 		elif is_on_wall():
 			velocity.y = JUMP_VELOCITY * 0.92
 			velocity.x = -get_wall_normal().x * RUN_SPEED * 1.18
 			facing = 1 if velocity.x > 0.0 else -1
+			jumped_this_frame = true
 
 	if Input.is_action_just_pressed("dash") and dash_cooldown <= 0.0:
 		var dash_axis := Input.get_axis("move_left", "move_right")
@@ -112,7 +115,9 @@ func _physics_process(delta: float) -> void:
 			is_dashing = false
 			velocity.x *= 0.42
 	else:
-		if not is_on_floor():
+		# A grounded jump is issued before move_and_slide(), so is_on_floor()
+		# still reports the previous frame. Preserve the launch velocity here.
+		if not is_on_floor() or jumped_this_frame:
 			velocity.y += GRAVITY * delta
 		else:
 			velocity.y = maxf(velocity.y, 0.0)

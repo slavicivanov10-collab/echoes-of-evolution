@@ -43,7 +43,7 @@ func _setup_input() -> void:
 	_add_key_action("interact", KEY_E)
 	_add_key_action("restart", KEY_ENTER)
 
-func _add_key_action(action_name: String, key: int) -> void:
+func _add_key_action(action_name: String, key: Key) -> void:
 	if not InputMap.has_action(action_name):
 		InputMap.add_action(action_name)
 	var event := InputEventKey.new()
